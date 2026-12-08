@@ -13,7 +13,7 @@ export default defineConfig({
   i18n: {
     defaultLocale: "en",
     locales: ["en", "ar"],
-    routing: { prefixDefaultLocale: false },
+    routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },
   integrations: [
     // Per-language sitemap with daily lastmod; ar-EG ⇄ en alternates
