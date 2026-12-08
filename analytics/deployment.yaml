@@ -1,4 +1,4 @@
-version: 0.12.0
+version: 0.14.0
 
 namespace: naharda
 project: analytics
@@ -24,31 +24,8 @@ services:
       # No outbound telemetry (egress is blocked anyway; avoids pointless retries).
       - name: DISABLE_TELEMETRY
         value: "1"
-    # The app never talks to the Kubernetes API.
-    automountServiceAccountToken: false
-    podSecurityContext:
-      runAsNonRoot: true
-      runAsUser: 1001
-      runAsGroup: 1001
-      fsGroup: 1001
-      seccompProfile:
-        type: RuntimeDefault
-    securityContext:
-      allowPrivilegeEscalation: false
-      readOnlyRootFilesystem: true
-      privileged: false
-      capabilities:
-        drop: [ALL]
-    # Writable scratch only; the image filesystem is read-only.
-    volumes:
-      - name: tmp
-        mountPath: /tmp
-        emptyDir:
-          sizeLimit: 64Mi
-      - name: next-cache
-        mountPath: /app/.next/cache
-        emptyDir:
-          sizeLimit: 256Mi
+    # Chart 0.14 secure defaults apply (non-root, read-only root, drop ALL, /tmp,
+    # size small, egress DNS-only); below are only this service's differences.
     resources:
       requests:
         cpu: 50m
@@ -56,31 +33,10 @@ services:
       limits:
         cpu: 500m
         memory: 512Mi
-    # Egress default-deny; everything not listed below is blocked.
-    networkPolicy:
-      egress:
-        # DNS
-        - to:
-            - namespaceSelector:
-                matchLabels:
-                  kubernetes.io/metadata.name: kube-system
-              podSelector:
-                matchLabels:
-                  k8s-app: kube-dns
-          ports:
-            - port: 53
-              protocol: UDP
-            - port: 53
-              protocol: TCP
-        # Data services on the M720q host (data/* ExternalName -> host IP)
-        - to:
-            - ipBlock:
-                cidr: 100.86.224.60/32
-            - ipBlock:
-                cidr: 192.168.188.102/32
-          ports:
-            - port: 5432
-              protocol: TCP
+    writable:
+      /app/.next/cache: 256Mi
+    egress:
+      - postgres
 
     ingress:
       host: analytics.naharda.com
