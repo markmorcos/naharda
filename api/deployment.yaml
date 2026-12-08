@@ -1,7 +1,7 @@
 # Values consumed by the infrastructure Helm chart via scripts/build.sh +
 # scripts/deploy.sh (project.md §11). Schema mirrors eventlane's backend/deployment.yaml.
 # Deployment resolves to naharda-api-deployment in namespace `naharda`.
-version: 0.6.2
+version: 0.14.0
 
 namespace: naharda
 project: api
@@ -42,6 +42,19 @@ services:
             name: naharda-api
             key: TELEGRAM_CHAT_ID
             optional: true
+    # Chart 0.14 secure defaults apply (read-only root, drop ALL, /tmp, size
+    # small, no service-account token, egress default-deny + DNS). The image is
+    # distroless `nonroot`, uid/gid 65532.
+    podSecurityContext:
+      runAsUser: 65532
+      runAsGroup: 65532
+      fsGroup: 65532
+    egress:
+      - postgres
+      # FX/gold/fuel sources (exchangerate-api, cbe.org.eg, gold-api, sarfegp,
+      # egcurrency, blackmarketlive), open-meteo, aladhan, and the optional
+      # ALERT_WEBHOOK_URL / Telegram alerts.
+      - internet
     ingress:
       host: api.naharda.com
       path: /?(.*)
