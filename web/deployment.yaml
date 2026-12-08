@@ -1,7 +1,7 @@
 # Values for the infrastructure Helm chart (project.md §11). Mirrors the
 # {version, namespace, project, services} schema. Resolves to
 # naharda-web-deployment in namespace `naharda`.
-version: 0.6.2
+version: 0.14.0
 
 namespace: naharda
 project: web
@@ -29,6 +29,12 @@ services:
         value: "https://analytics.naharda.com/script.js"
       - name: PUBLIC_UMAMI_WEBSITE_ID
         value: "98a94b0f-de74-449a-977c-0d4d64c394b5"
+    # Chart 0.14 secure defaults apply (non-root uid 1001, read-only root, drop
+    # ALL, /tmp, size small, no service-account token, egress default-deny + DNS).
+    egress:
+      # Server-side fetches go to API_BASE (naharda-api-service:8080, same
+      # namespace). Browser calls (PUBLIC_API_BASE, Umami) don't pass this policy.
+      - { app: naharda, port: 8080 }
     ingress:
       host: naharda.com
       # naharda.com has a www DNS record, so include www.naharda.com in the cert
