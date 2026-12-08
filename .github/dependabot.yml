@@ -1,0 +1,54 @@
+# Dependabot: security + version updates. No auto-merge — every PR is reviewed.
+# Framework bumps (next/react/react-dom) are grouped separately so they stay visible.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      framework:
+        patterns:
+          - next
+          - react
+          - react-dom
+          - eslint-config-next
+          - "@next/*"
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+        exclude-patterns:
+          - next
+          - react
+          - react-dom
+          - eslint-config-next
+          - "@next/*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: docker
+    directories:
+      - /analytics
+      - /api
+      - /web
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # Go API (not part of the Next.js remediation, but same review flow).
+  - package-ecosystem: gomod
+    directory: /api
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      go-minor-and-patch:
+        update-types:
+          - minor
+          - patch
