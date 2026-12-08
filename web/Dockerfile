@@ -1,5 +1,5 @@
 # Multi-stage → distroless Node (project.md §6, §11). Astro standalone SSR server.
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm install
